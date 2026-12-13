@@ -137,4 +137,37 @@ public class StudentTest {
         assertFalse(new Student("S5", "reem", "invalid", 20).isValidEmail());
     }
 
+    @Test
+    @DisplayName("Should enroll student in a course")
+    public void testEnrollInCourse() {
+        Course course = new Course("C100", "Java", 3);
+        student.enrollInCourse(course);
+
+        assertEquals(1, student.getEnrolledCourses().size());
+        assertTrue(student.getEnrolledCourses().contains(course));
+    }
+
+    @Test
+    @DisplayName("Should prevent duplicate course enrollment")
+    public void testDuplicateEnrollment() {
+        Course course1 = new Course("C100", "Java", 3);
+        Course course2 = new Course("C100", "Java Advanced", 4);
+
+        student.enrollInCourse(course1);
+        student.enrollInCourse(course2);
+
+        assertEquals(1, student.getEnrolledCourses().size());
+    }
+
+    @Test
+    @DisplayName("Should handle dropping non-existent course")
+    public void testDropNonExistentCourse() {
+        Course course = new Course("C100", "Java", 3);
+        student.enrollInCourse(course);
+
+        student.dropCourse("C200");
+
+        assertEquals(1, student.getEnrolledCourses().size());
+        assertTrue(student.getEnrolledCourses().contains(course));
+    }
 }
