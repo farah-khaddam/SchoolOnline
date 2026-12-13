@@ -21,7 +21,7 @@ public class StudentTest {
     
     @BeforeEach
     public void setUp() {
-        student = new Student("STU001", "John Doe", "john@school.edu");
+        student = new Student("STU001", "John Doe", "john@school.edu", 20);
     }
     
     @Test
@@ -32,6 +32,7 @@ public class StudentTest {
         assertEquals("John Doe", student.getName());
         assertEquals("john@school.edu", student.getEmail());
         assertEquals(0.0, student.getGpa());
+        assertEquals(20, student.getAge());
     }
     
     @Test
@@ -39,7 +40,7 @@ public class StudentTest {
     public void testEmailValidation() {
         assertTrue(student.isValidEmail());
         
-        Student invalidStudent = new Student("STU002", "Jane Doe", "invalid-email");
+        Student invalidStudent = new Student("STU002", "Jane Doe", "invalid-email",20);
         assertFalse(invalidStudent.isValidEmail());
     }
     
@@ -88,11 +89,52 @@ public class StudentTest {
     @Test
     @DisplayName("Should compare students by ID")
     public void testEqualsAndHashCode() {
-        Student student2 = new Student("STU001", "Different Name", "different@school.edu");
-        Student student3 = new Student("STU002", "John Doe", "john@school.edu");
+        Student student2 = new Student("STU001", "Different Name", "different@school.edu",20);
+        Student student3 = new Student("STU002", "John Doe", "john@school.edu",25);
         
         assertEquals(student, student2);
         assertNotEquals(student, student3);
         assertEquals(student.hashCode(), student2.hashCode());
     }
+
+    @Test
+    @DisplayName("Should accept valid age values")
+    public void testValidAge() {
+        student.setAge(16);
+        assertEquals(16, student.getAge());
+
+        student.setAge(50);
+        assertEquals(50, student.getAge());
+
+        student.setAge(100);
+        assertEquals(100, student.getAge());
+    }
+
+    @Test
+    @DisplayName("Should throw an exception for unvalid age values")
+    public void testUnValidAge() {
+        assertThrows(IllegalArgumentException.class, () -> student.setAge(15));
+        assertThrows(IllegalArgumentException.class, () -> student.setAge(101));
+        assertThrows(IllegalArgumentException.class, () -> student.setAge(-5));
+    }
+
+    @Test
+    @DisplayName("Should update age through setter")
+    public void testUpdateAge(){
+        student.setAge(25);
+        assertEquals(25, student.getAge());
+    }
+
+    @Test
+    @DisplayName("Should validate email domain")
+    public void testEmailDomain() {
+
+        assertTrue(new Student("S1", "farah", "student@school.edu", 20).isValidEmail());
+        assertTrue(new Student("S2", "john", "john.doe@school.edu", 20).isValidEmail());
+
+        assertFalse(new Student("S3", "sara", "student@gmail.com", 20).isValidEmail());
+        assertFalse(new Student("S4", "malak", "student@school.com", 20).isValidEmail());
+        assertFalse(new Student("S5", "reem", "invalid", 20).isValidEmail());
+    }
+
 }

@@ -62,6 +62,16 @@ public class StudentRegistry {
                 .filter(s -> s.getName().toLowerCase().contains(name.toLowerCase()))
                 .collect(Collectors.toList());
     }
+
+    public Student findStudentByEmail(String email) {
+        if (email == null || email.isEmpty()) {
+            return null;
+        }
+        return students.stream()
+                .filter(s -> s.getEmail().equalsIgnoreCase(email))
+                .findFirst()
+                .orElse(null);
+    }
     
     /**
      * Get all students sorted by name

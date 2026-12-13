@@ -1,6 +1,8 @@
 package com.bootcamp.onlineschool.model;
 
 import java.util.Objects;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Student class demonstrating:
@@ -14,21 +16,25 @@ public class Student {
     private String name;
     private String email;
     private double gpa;
+    private int age;
+    private List<Course> enrolledCourses = new ArrayList<>();
     
     // Constructor with required fields
-    public Student(String studentId, String name, String email) {
+    public Student(String studentId, String name, String email, int age) {
         this.studentId = studentId;
         this.name = name;
         this.email = email;
         this.gpa = 0.0;
+        this.age = age;
     }
     
     // Constructor with all fields
-    public Student(String studentId, String name, String email, double gpa) {
+    public Student(String studentId, String name, String email, double gpa, int age) {
         this.studentId = studentId;
         this.name = name;
         this.email = email;
         this.gpa = gpa;
+        this.age = age;
     }
     
     // Getters and Setters
@@ -59,6 +65,8 @@ public class Student {
     public double getGpa() {
         return gpa;
     }
+
+    public int getAge(){ return age; }
     
     public void setGpa(double gpa) {
         if (gpa >= 0.0 && gpa <= 4.0) {
@@ -67,16 +75,25 @@ public class Student {
             throw new IllegalArgumentException("GPA must be between 0.0 and 4.0");
         }
     }
-    
+
+    public void setAge(int age) {
+        if (age >= 16 && age <= 100){
+            this.age = age;
+        }
+        else {
+            throw new IllegalArgumentException("Age must be between 16 and 100");
+        }
+    }
+
     // Validate email format
     public boolean isValidEmail() {
-        return email != null && email.contains("@") && email.contains(".");
+        return email != null && email.contains("@") && email.contains(".") && email.endsWith("@school.edu");
     }
     
     @Override
     public String toString() {
-        return String.format("Student{id='%s', name='%s', email='%s', gpa=%.2f}", 
-                studentId, name, email, gpa);
+        return String.format("Student{id='%s', name='%s', email='%s', gpa=%.2f , age=%d}",
+                studentId, name, email, gpa, age);
     }
     
     @Override
@@ -90,5 +107,28 @@ public class Student {
     @Override
     public int hashCode() {
         return Objects.hash(studentId);
+    }
+
+    public void enrollInCourse(Course course){
+        if (course == null) {
+            throw new IllegalArgumentException("Course cannot be null");
+        }
+        if (!enrolledCourses.contains(course)) {
+            enrolledCourses.add(course);
+        }
+    }
+
+    public void dropCourse(String courseId){
+        enrolledCourses.removeIf(course -> course.getCourseId().equals(courseId));
+    }
+
+    public List<Course> getEnrolledCourses() {
+        return new ArrayList<>(enrolledCourses);
+    }
+
+    public int getTotalCredits() {
+        return enrolledCourses.stream()
+                .mapToInt(Course::getCredits)
+                .sum();
     }
 }
